@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Enhanced Bouncing Balls</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #111;
+        color: white;
+        font-family: Arial, sans-serif;
+    }
+    h1 {
+        text-align: center;
+        margin: 10px;
+    }
+    p {
+        text-align: center;
+        margin: 0;
+    }
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+<body>
+
+<h1>🏀 Enhanced Bouncing Balls</h1>
+<p>Press A to Add Ball | Press R to Remove Ball | Click to Boost Speed</p>
+
+<canvas></canvas>
+
+<script>
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let balls = [];
+let gravity = 0.2;
+
+function random(min, max) {
+    return Math.floor(Math.random() * (max - min)) + min;
+}
+
+function randomColor() {
+    return `rgb(${random(0,255)}, ${random(0,255)}, ${random(0,255)})`;
+}
+
+class Ball {
+    constructor(x, y, velX, velY, color, size) {
+        this.x = x;
+        this.y = y;
+        this.velX = velX;
+        this.velY = velY;
+        this.color = color;
+        this.size = size;
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.fillStyle = this.color;
+        ctx.arc(this.x, this.y, this.size, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+
+    update() {
+        if ((this.x + this.size) >= canvas.width || (this.x - this.size) <= 0) {
+            this.velX = -this.velX;
+        }
+
+        if ((this.y + this.size) >= canvas.height || (this.y - this.size) <= 0) {
+            this.velY = -this.velY;
+        }
+
+        this.velY += gravity;
+
+        this.x += this.velX;
+        this.y += this.velY;
+    }
+
+    collisionDetect() {
+        for (let ball of balls) {
+            if (this !== ball) {
+                const dx = this.x - ball.x;
+                const dy = this.y - ball.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < this.size + ball.size) {
+                    this.color = randomColor();
+                    ball.color = randomColor();
+                }
+            }
+        }
+    }
+}
+
+function createBall() {
+    const size = random(10, 20);
+    const ball = new Ball(
+        random(size, canvas.width - size),
+        random(size, canvas.height - size),
+        random(-5, 5),
+        random(-5, 5),
+        randomColor(),
+        size
+    );
+    balls.push(ball);
+}
+
+for (let i = 0; i < 15; i++) {
+    createBall();
+}
+
+function loop() {
+    ctx.fillStyle = "rgba(17,17,17,0.3)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let ball of balls) {
+        ball.draw();
+        ball.update();
+        ball.collisionDetect();
+    }
+
+    requestAnimationFrame(loop);
+}
+
+loop();
+
+// Add ball with key A
+window.addEventListener("keydown", (e) => {
+    if (e.key === "a" || e.key === "A") {
+        createBall();
+    }
+    if (e.key === "r" || e.key === "R") {
+        balls.pop();
+    }
+});
+
+// Boost speed on click
+window.addEventListener("click", () => {
+    for (let ball of balls) {
+        ball.velX *= 1.2;
+        ball.velY *= 1.2;
+    }
+});
+
+// Responsive canvas
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
